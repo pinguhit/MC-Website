@@ -15,12 +15,14 @@ the cleanup function. No new browser secret is required.
    `supabase/migrations/202610060003_operational_hardening.sql`, then
    `supabase/migrations/202610060004_music_room_names.sql`, then
    `supabase/migrations/202610060005_equipment.sql`, then
-   `supabase/migrations/202610060006_equipment_retention.sql`, using the trusted
+   `supabase/migrations/202610060006_equipment_retention.sql`, then
+   `supabase/migrations/202612140001_admin_directory_and_inventory.sql`, using the trusted
    SQL Editor or your normal Supabase CLI migration workflow. Do not rerun the membership
    migration or rebuild the project. Each migration is transactional; run each once.
    Migration 005 creates and seeds the inventory from the workbook. Run it only once
    so inventory rows are not duplicated. Migration 006 requires both retention
-   migrations (002 and 005) to have completed first.
+   migrations (002 and 005) to have completed first. Migration 007 adds admin-only
+   member and catalog management operations.
 3. Confirm `select display_name from public.rooms order by display_name` returns
    PRP ANNEXE 304-A, PRP ANNEXE 304-B, PRP ANNEXE 304-C, NMR-1, and NMR-2.
 4. Confirm `room_key_state` has no seeded rows. Its absence means uninitialized.
@@ -48,6 +50,13 @@ function after migration 006 using the existing secret/configuration. Until that
 function is deployed and its scheduled job is verified, photos remain private in
 Storage and cleanup will not run automatically. Members can see their own request
 photos; admins can review all request evidence.
+
+After migration 007, administrators can edit equipment name/category/quantity/
+notes, set a private catalog photo, create inventory items, and archive or restore
+items. The catalog is visible to active members. Archiving removes an item from
+the active inventory while preserving its requests and activity history. These
+changes are recorded in the equipment activity log; condition changes continue
+to require a reason.
 
 ### Logical pre-migration backup on Free
 

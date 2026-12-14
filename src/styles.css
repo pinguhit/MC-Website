@@ -248,3 +248,50 @@ input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3p
 .members-section .flow-panel { max-width: 480px; }
 .admin-segments { flex-wrap: wrap; }
 .saving-indicator { position: fixed; top: 8px; right: 12px; z-index: 200; background: var(--panel); border: 1px solid var(--acid); border-radius: 10px; padding: 10px 16px; }
+
+/* Mobile-first controls and admin inventory management. */
+input, select, textarea { font-size: 16px; }
+.member-role-line { color: var(--muted); font-size: .82rem; font-weight: 800; letter-spacing: .06em; }
+.member-dialog-backdrop { z-index: 70; }
+.member-dialog { width: min(100%,560px); min-height: auto; }
+.equipment-dialog-backdrop { z-index: 60; }
+.equipment-dialog { width: min(100%,620px); min-height: auto; }
+.equipment-dialog form { padding-bottom: 6px; }
+.equipment-form-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(100px,.55fr); gap: 12px; }
+.equipment-admin-tools { margin-top: 14px; border-top: 1px solid var(--line); }
+.equipment-admin-tools > summary, .archived-equipment > summary { min-height: 48px; padding: 14px 0; color: var(--acid); font-weight: 800; cursor: pointer; }
+.equipment-admin-tools > .secondary-action, .equipment-admin-tools form .secondary-action { margin-top: 8px; }
+.equipment-admin-tools .equipment-photo-input { margin-top: 16px; }
+.equipment-admin-tools .archive-action { width: 100%; margin-top: 12px; color: #ffb8a5; }
+.archive-confirm { margin-top: 12px; padding: 12px; background: #251a19; border: 1px solid #69423c; border-radius: 12px; }
+.archive-confirm p { margin: 0 0 8px; color: #e5c8c2; font-size: .88rem; line-height: 1.45; }
+.admin-inventory-heading { align-items: center; gap: 12px; }
+.admin-inventory-heading > div { display: grid; gap: 4px; }
+.admin-inventory-heading .add-equipment-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: auto; min-width: 170px; margin: 0; padding: 0 16px; }
+.equipment-photo img { max-height: 320px; }
+
+@media (max-width: 600px) {
+  .app-shell { width: 100%; padding: 0 12px calc(118px + env(safe-area-inset-bottom)); }
+  .app-shell--admin { width: 100%; }
+  .topbar { padding-top: max(16px,env(safe-area-inset-top)); }
+  .admin-segments { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .admin-segments::-webkit-scrollbar { display: none; }
+  .admin-segments button { flex: 0 0 auto; min-width: max-content; padding: 8px 13px; }
+  .member-admin-card .admin-actions { display: grid; grid-template-columns: 1fr; gap: 4px; }
+  .member-admin-card .admin-actions button { min-height: 48px; }
+  .equipment-card { padding: 14px; border-radius: 16px; }
+  .equipment-card__head { align-items: flex-start; }
+  .equipment-card__head h3 { overflow-wrap: anywhere; }
+  .equipment-photo-row { grid-template-columns: 1fr; }
+  .equipment-form-row { grid-template-columns: 1fr; gap: 0; }
+  .admin-inventory-heading { align-items: stretch; flex-direction: column; }
+  .admin-inventory-heading .add-equipment-button { width: 100%; }
+  .split-actions, .photo-actions { grid-template-columns: 1fr; }
+  .split-actions button { min-height: 50px; }
+  .equipment-dialog, .member-dialog { width: 100%; max-height: calc(100dvh - env(safe-area-inset-top)); padding: 18px 14px calc(20px + env(safe-area-inset-bottom)); }
+  .flow-backdrop { padding-top: max(12px,env(safe-area-inset-top)); }
+  .reason-field input, .reason-field select, .reason-field textarea { min-height: 50px; font-size: 16px; }
+  .equipment-photo-input > span { align-items: flex-start; flex-wrap: wrap; }
+  .equipment-photo-input small { margin-left: 0; }
+  .equipment-photo-input input { width: 100%; min-height: 42px; }
+}

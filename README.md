@@ -48,9 +48,13 @@ inventory and request a location change. Equipment requests need a current photo
 and an administrator's approval with an after photo. Admins can update equipment
 condition and review the equipment activity log. Active members can see shared
 request and activity records; request photos are visible to the requester and
-admins. Apply migrations
-`202610060005_equipment.sql` and `202610060006_equipment_retention.sql` after
-the earlier migrations to create and seed this feature in Supabase.
+admins. Admins can edit equipment names, categories, quantities and notes, add
+private catalog photos, create inventory rows, and archive items while retaining
+their request history. Apply migrations `202610060005_equipment.sql`,
+`202610060006_equipment_retention.sql`, and then
+`202612140001_admin_directory_and_inventory.sql` after the earlier migrations.
+Admins can edit member names and emails from Admin → Members. An email change
+resets the member's linked sign-in so they must use the new VIT account.
 
 ## Demo walkthrough
 
@@ -80,3 +84,27 @@ Build the frontend with `npm run build` after setting `VITE_SUPABASE_URL` and
 origin in Supabase Auth and Google OAuth. Follow the operational guide for the
 private photo bucket and retention function. Keep all server-side credentials
 outside frontend environment variables.
+
+## iPhone and Android apps
+
+The existing React UI is packaged with Capacitor so the club maintains one
+frontend and one Supabase backend. This creates native iOS and Android projects
+with the current room, key, equipment, photo, and admin workflows. It is a
+native app package with the web UI inside a platform WebView, not a separate
+React Native rewrite.
+
+1. In Supabase Authentication → URL Configuration, keep the Vercel URL as the
+   Site URL and add `com.vitmusicclub.roomaccess://auth/callback` to Redirect
+   URLs. Keep the Google provider callback set to the Supabase callback URL.
+2. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local`
+   for local builds. Only the publishable key belongs in the app.
+3. Run `npm run mobile:sync` to build the React app and copy it into both native
+   projects.
+4. Run `npm run mobile:ios` to open the iOS project in Xcode, or
+   `npm run mobile:android` to open Android Studio. Build and sign each app
+   with the platform's developer tools before installing or publishing it.
+
+Google sign-in opens in the system browser and returns to the app through its
+registered deep link. The iOS project requires Xcode; Android builds require
+Android Studio and its SDK. Store release additionally requires Apple and
+Google Play developer accounts.

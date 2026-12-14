@@ -104,6 +104,10 @@ From now on manage the roster through Admin → Members:
 - Disable / Re-enable → review confirmation → Confirm. Membership and history persist.
 
 Members offers search and All/Members/Admins/Disabled filters for the full roster.
+Admins can use Edit details to change a member's name and VIT email. Changing
+another member's email clears its previous Auth link so the new verified account
+can link on its next sign-in; an administrator must use another active admin to
+change their own sign-in email. Changes are recorded in membership_audit.
 Role and status changes refresh your own authorization immediately. Other open
 clients refresh on focus, auth changes and every minute; database permissions use
 live membership on every request, independent of JWT role caching. Sign Out clears
@@ -113,8 +117,9 @@ the local Supabase session and does not delete shared operational records.
 
 `club_members` has UUID id, unique normalized email, name, unique nullable
 `auth_user_id`, MEMBER/ADMIN role, ACTIVE/DISABLED status, created/updated timestamps
-and creator/updater Auth IDs. Browser writes are revoked completely. The only
-write RPCs are `add_club_member` and `change_club_member`; they require a live ACTIVE
+and creator/updater Auth IDs. Browser writes are revoked completely. Membership
+write RPCs are `add_club_member`, `change_club_member`, and
+`update_club_member_details`; they require a live ACTIVE
 ADMIN identity, including for self-changes. RPC arguments cannot override actor,
 identity link, creation timestamps or audit facts.
 

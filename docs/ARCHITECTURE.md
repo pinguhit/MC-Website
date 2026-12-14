@@ -18,11 +18,11 @@ frontend ignores the old local prototype key and never imports its fixtures.
 | operational_audit | Append-only administrative and transition facts |
 | processed_operations | Server-derived actor, request fingerprint and idempotent result |
 | photo_cleanup_queue | Privileged race-safe Storage deletion claims |
-| equipment_items | Workbook-seeded inventory, quantity, current location and condition |
+| equipment_items | Workbook and admin-created inventory, active/archive state, catalog photo, quantity, current location and condition |
 | equipment_requests | Shared equipment move requests, their state and admin decision |
 | equipment_request_photos | Private before/after photo metadata for equipment moves |
 | equipment_photo_uploads | Owned expiring equipment-photo upload intents and cleanup state |
-| equipment_events | Append-only request, approval, rejection and condition-change log |
+| equipment_events | Append-only request, approval, rejection, condition, item detail, photo and archive log |
 
 Core browser writes are revoked. operational_command validates the live identity,
 locks membership/room/current custody/session, rejects stale versions, executes
@@ -48,6 +48,13 @@ rows with distinct known locations are represented as separate batches.
 Photos compress client-side to JPEG with <=1600px long edge, <=350 KB target and
 512,000-byte hard cap. Only compressed bytes enter private `session-photos` and
 `equipment-photos` Storage buckets.
+
+Admin member detail changes use a dedicated RPC and append before/after values to
+membership_audit. Changing another member's email clears its Auth identity link;
+the next sign-in with the new verified VIT email links it again. An admin cannot
+change their own sign-in email through the roster. Equipment rows are edited
+through admin-only RPCs, catalog images remain private, and removal archives the
+row so request/event history remains intact.
 Registered paths encode authenticated ownership/session/stage/category and UUID
 object identity. START uploads exist before an atomic start commit. END acceptance
 attaches immediately, allowing replacements while ACTIVE and preserving partial
