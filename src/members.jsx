@@ -29,7 +29,7 @@ export default function Members({ member, refreshAuthorization }) {
  const visible = members.filter(m => `${m.name} ${m.email}`.toLowerCase().includes(search.toLowerCase()) && (filter === 'ALL' || (filter === 'REMOVED' ? Boolean(m.removed_at) : filter === 'DISABLED' ? m.status === filter && !m.removed_at : m.role === filter && !m.removed_at)));
  const startEdit = person => { setEditing(person); setForm({ name: person.name, email: person.email, role: person.role }); setError(''); };
  const closeDialog = () => { setAdding(false); setEditing(null); setConfirmation(null); setError(''); };
- return <section className="members-section"><div className="section-heading"><h3>Members</h3><button className="secondary-action" onClick={() => {setAdding(true); setError('');}}>Add Person</button></div>
+ return <section className="members-section"><div className="section-heading members-heading"><div><h3>Members</h3><p>Manage club access and roles</p></div><button className="primary-action add-person-button" onClick={() => {setAdding(true); setError('');}}><span aria-hidden="true">＋</span> Add Person</button></div>
  {message && <p className="notice" role="status">{message}</p>}{error && <p className="warning-card" role="alert">{error}</p>}
  <label className="reason-field"><span>Search name or email</span><input type="search" value={search} onChange={e=>setSearch(e.target.value)} /></label>
  <label className="reason-field"><span>Filter</span><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="ALL">All</option><option value="MEMBER">Members</option><option value="ADMIN">Admins</option><option value="DISABLED">Disabled</option><option value="REMOVED">Removed</option></select></label>
