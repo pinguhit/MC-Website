@@ -7,9 +7,9 @@ frontend ignores the old local prototype key and never imports its fixtures.
 
 | Table | Role |
 | --- | --- |
-| club_members / membership_audit | Permanent roster, identity links, roles and administrative history |
+| club_members / membership_audit | Roster, identity links, roles, removal state and administrative history |
 | rooms | Permanent five-room catalog and synchronization version |
-| room_key_state | Permanent current custody, absent until physically initialized |
+| room_key_state | Permanent current custody (member, office or in-room), absent until physically initialized |
 | sessions | ACTIVE/COMPLETE/INCOMPLETE lifecycle; one ACTIVE per room, multiple rooms per member |
 | photo_uploads | Owned expiring upload intents and cleanup tombstones |
 | session_photos | Current accepted START/END ROOM/CABLES evidence metadata |
@@ -18,11 +18,11 @@ frontend ignores the old local prototype key and never imports its fixtures.
 | operational_audit | Append-only administrative and transition facts |
 | processed_operations | Server-derived actor, request fingerprint and idempotent result |
 | photo_cleanup_queue | Privileged race-safe Storage deletion claims |
-| equipment_items | Workbook and admin-created inventory, active/archive state, catalog photo, quantity, current location and condition |
+| equipment_items | Workbook and admin-created inventory, active/archive state, catalog photo, quantity, current location, event name and condition |
 | equipment_requests | Shared equipment move requests, their state and admin decision |
 | equipment_request_photos | Private before/after photo metadata for equipment moves |
 | equipment_photo_uploads | Owned expiring equipment-photo upload intents and cleanup state |
-| equipment_events | Append-only request, approval, rejection, condition, item detail, photo and archive log |
+| equipment_events | Append-only request, approval, rejection, condition, item detail, photo, archive and event-away log |
 
 Core browser writes are revoked. operational_command validates the live identity,
 locks membership/room/current custody/session, rejects stale versions, executes
@@ -52,9 +52,11 @@ Photos compress client-side to JPEG with <=1600px long edge, <=350 KB target and
 Admin member detail changes use a dedicated RPC and append before/after values to
 membership_audit. Changing another member's email clears its Auth identity link;
 the next sign-in with the new verified VIT email links it again. An admin cannot
-change their own sign-in email through the roster. Equipment rows are edited
-through admin-only RPCs, catalog images remain private, and removal archives the
-row so request/event history remains intact.
+change their own sign-in email through the roster. Admin removal disables access
+and preserves membership/history links; removed members can be restored. Equipment
+rows are edited through admin-only RPCs, catalog images remain private, and item
+archival preserves request/event history. Event-away status keeps its normal
+location and blocks new member move requests until an admin records its return.
 Registered paths encode authenticated ownership/session/stage/category and UUID
 object identity. START uploads exist before an atomic start commit. END acceptance
 attaches immediately, allowing replacements while ACTIVE and preserving partial

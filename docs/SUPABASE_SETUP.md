@@ -116,7 +116,7 @@ the local Supabase session and does not delete shared operational records.
 ## 6. Security and database verification
 
 `club_members` has UUID id, unique normalized email, name, unique nullable
-`auth_user_id`, MEMBER/ADMIN role, ACTIVE/DISABLED status, created/updated timestamps
+`auth_user_id`, MEMBER/ADMIN role, ACTIVE/DISABLED status, optional removal timestamp, created/updated timestamps
 and creator/updater Auth IDs. Browser writes are revoked completely. Membership
 write RPCs are `add_club_member`, `change_club_member`, and
 `update_club_member_details`; they require a live ACTIVE
@@ -131,9 +131,11 @@ only the caller's verified matching membership. All definer functions use empty
 search paths and fully qualified tables. Internal write functions are not callable
 by browsers. Audit rows are append-only to browser roles, including admins.
 
-MEMBER_ADDED, ROLE_CHANGED, MEMBER_DISABLED and MEMBER_ENABLED store target,
+MEMBER_ADDED, ROLE_CHANGED, MEMBER_DISABLED, MEMBER_ENABLED, MEMBER_REMOVED and DETAILS_CHANGED store target,
 actor, time and before/after snapshots. Linking only updates identity metadata;
-it never silently changes a role. No hard deletion is available. Database owners
+it never silently changes a role. Admin roster removal disables access while
+keeping the row and its history; it can be restored later. Hard deletion remains
+blocked by the membership trigger and foreign-key history. Database owners
 can alter policies as with any database; keep project owner/service credentials
 private.
 

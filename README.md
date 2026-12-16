@@ -1,6 +1,6 @@
-# Music Club Rooms
+# VIT Music Club Rooms
 
-Room session and key custody tracker for the College Music Club. The app uses
+Room session and key custody tracker for the VIT Music Club. The app uses
 Supabase for Google sign-in, shared room state, membership, and private session
 photos.
 
@@ -46,7 +46,9 @@ members can start sessions. The room labels are PRP ANNEXE 304-A, PRP ANNEXE
 Members can use **Keys** to check room/key status or **Equipment** to search the
 inventory and request a location change. Equipment requests need a current photo
 and an administrator's approval with an after photo. Admins can update equipment
-condition and review the equipment activity log. Active members can see shared
+condition and review the equipment activity log. Admins can mark items away for
+named events; member move requests stay blocked until an admin records their
+return. Active members can see shared
 request and activity records; request photos are visible to the requester and
 admins. Admins can edit equipment names, categories, quantities and notes, add
 private catalog photos, create inventory rows, and archive items while retaining
@@ -55,6 +57,9 @@ their request history. Apply migrations `202610060005_equipment.sql`,
 `202612140001_admin_directory_and_inventory.sql` after the earlier migrations.
 Admins can edit member names and emails from Admin → Members. An email change
 resets the member's linked sign-in so they must use the new VIT account.
+Run `202612160001_room_keys_events_member_removal.sql` after that migration.
+Members may leave the key in its room when ending a session. Admins can remove a
+member from the active roster while preserving their history and can restore them.
 
 ## Demo walkthrough
 

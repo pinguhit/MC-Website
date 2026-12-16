@@ -5,7 +5,7 @@ import { sharedRoomState } from "./data/shared-model.js";
 export let MEMBERS = ["a", "b", "c", "d"].map((letter) => ({ id: `member-${letter}`, name: `Member ${letter.toUpperCase()}` }));
 export function setMemberDirectory(members) { MEMBERS = members; }
 export const memberName = (id) => id === "admin-demo" ? "Admin Demo" : MEMBERS.find((member) => member.id === id)?.name ?? id ?? "Not recorded";
-export const holderName = (holder) => holder?.type === "member" ? memberName(holder.id) : (holder?.type === "uninitialized" ? "Key status not initialized" : { sw: "SW Office", mho: "MHO" }[holder?.id] ?? "Not recorded");
+export const holderName = (holder) => holder?.type === "member" ? memberName(holder.id) : (holder?.type === "uninitialized" ? "Key status not initialized" : { sw: "SW Office", mho: "MHO", room: "In the Room" }[holder?.id] ?? "Not recorded");
 export const friendlyTime = (timestamp) => timestamp ? new Intl.DateTimeFormat([], { dateStyle: "medium", timeStyle: "short" }).format(new Date(timestamp)) : "—";
 export const reasonLabel = (reason) => RECOVERY_REASONS[reason] ?? ({ NORMAL_CHECKOUT: "Normal checkout", MISSED_CHECKOUT_SELF_REPORTED: "Member reported leaving without checkout", KEY_MOVED_DURING_ACTIVE_SESSION: "Key moved while checkout was unfinished", ADMIN_RECOVERY: "Closed during admin custody correction" }[reason] ?? reason ?? "Not recorded");
 export const newestFirst = (items, field) => [...items].sort((a, b) => (b[field] ?? "").localeCompare(a[field] ?? ""));

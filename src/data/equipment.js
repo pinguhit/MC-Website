@@ -78,6 +78,14 @@ export async function setEquipmentArchived(id, archived) {
   return data;
 }
 
+export async function setEquipmentEvent(equipmentId, eventName) {
+  const { data, error } = await supabase.rpc('set_equipment_event', {
+    p_equipment_id: equipmentId, p_event_name: eventName || null,
+  });
+  if (error) throw error;
+  return data;
+}
+
 export async function uploadEquipmentCatalogPhoto(file, equipmentId) {
   const id = equipmentOperationId();
   const compressed = await compressPhoto(file);

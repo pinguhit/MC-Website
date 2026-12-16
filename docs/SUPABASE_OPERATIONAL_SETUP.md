@@ -16,18 +16,20 @@ the cleanup function. No new browser secret is required.
    `supabase/migrations/202610060004_music_room_names.sql`, then
    `supabase/migrations/202610060005_equipment.sql`, then
    `supabase/migrations/202610060006_equipment_retention.sql`, then
-   `supabase/migrations/202612140001_admin_directory_and_inventory.sql`, using the trusted
+   `supabase/migrations/202612140001_admin_directory_and_inventory.sql`, then
+   `supabase/migrations/202612160001_room_keys_events_member_removal.sql`, using the trusted
    SQL Editor or your normal Supabase CLI migration workflow. Do not rerun the membership
    migration or rebuild the project. Each migration is transactional; run each once.
    Migration 005 creates and seeds the inventory from the workbook. Run it only once
    so inventory rows are not duplicated. Migration 006 requires both retention
    migrations (002 and 005) to have completed first. Migration 007 adds admin-only
-   member and catalog management operations.
+   member and catalog management operations; migration 008 adds room key custody,
+   event-away tracking, and member removal from the active roster.
 3. Confirm `select display_name from public.rooms order by display_name` returns
    PRP ANNEXE 304-A, PRP ANNEXE 304-B, PRP ANNEXE 304-C, NMR-1, and NMR-2.
 4. Confirm `room_key_state` has no seeded rows. Its absence means uninitialized.
    Sign in with the existing real Admin account → Admin → Overview → Correct
-   Custody on each room. Physically verify the holder first, choose Member/SW/MHO,
+   Custody on each room. Physically verify the holder first, choose Member/SW/MHO/In the Room,
    enter a reason, and confirm. Never assume that a key is at SW.
 5. A member cannot start or claim an uninitialized key. The interface displays
    "Key status not initialized" until an administrator records physical custody.
@@ -57,6 +59,9 @@ items. The catalog is visible to active members. Archiving removes an item from
 the active inventory while preserving its requests and activity history. These
 changes are recorded in the equipment activity log; condition changes continue
 to require a reason.
+After migration 008, admins can record the name of an event an item is away for.
+Its normal location stays saved; member move requests are blocked until an admin
+marks it returned. Departures and returns are recorded in the equipment log.
 
 ### Logical pre-migration backup on Free
 

@@ -4,7 +4,7 @@ import { canAdmin } from './auth-model.js';
 import { supabase } from './lib/supabase.js';
 import {
   approveEquipmentRequest, changeEquipmentCondition, createEquipmentItem, createEquipmentRequest, downloadEquipmentPhoto,
-  equipmentOperationId, loadEquipment, rejectEquipmentRequest, setEquipmentArchived, updateEquipmentItemDetails,
+  equipmentOperationId, loadEquipment, rejectEquipmentRequest, setEquipmentArchived, setEquipmentEvent, updateEquipmentItemDetails,
   uploadEquipmentCatalogPhoto, uploadEquipmentPhoto,
 } from './data/equipment.js';
 
@@ -76,7 +76,7 @@ export default function EquipmentView({ member, directory = [], adminRecordsOnly
   const categories = useMemo(() => [...new Set(inventoryItems.map(item => item.category))].sort(), [inventoryItems]);
   const visibleItems = useMemo(() => inventoryItems.filter(item =>
     (category === 'ALL' || item.category === category) &&
-    `${item.name} ${item.category} ${item.notes ?? ''} ${locationLabel(item, rooms, directory)}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())
+    `${item.name} ${item.category} ${item.notes ?? ''} ${item.event_name ?? ''} ${locationLabel(item, rooms, directory)}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())
   ), [inventoryItems, category, search, rooms, directory]);
   const perform = async operation => {
     if (busy) return;
@@ -112,8 +112,9 @@ export default function EquipmentView({ member, directory = [], adminRecordsOnly
           <div className="equipment-card__head"><div><span className="equipment-category">{item.category}</span><h3>{item.name}</h3></div><span className={`equipment-condition equipment-condition--${item.condition.toLowerCase()}`}>{conditionLabel(item.condition)}</span></div>
           {item.photo_path && <EquipmentPhoto photo={{ storage_path: item.photo_path }} label={`View ${item.name} photo`} />}
           <p className="equipment-location"><strong>Quantity:</strong> {item.quantity} <span>·</span> <strong>Location:</strong> {locationLabel(item, rooms, directory)}</p>
+          {item.event_name && <p className="notice equipment-event-away" role="status">Away for event: <strong>{item.event_name}</strong></p>}
           {item.notes && <p className="equipment-note">{item.notes}</p>}
-          {requesting === item.id ? <EquipmentRequestForm item={item} rooms={rooms} directory={directory} busy={busy} cancel={() => setRequesting(null)} submit={form => perform(async () => { await submitLocationRequest(item, form); setNotice(`${item.name} location request sent to administrators for approval.`); })} /> : <button className="secondary-action" disabled={busy || pendingByItem.has(item.id)} onClick={() => setRequesting(item.id)}>{pendingByItem.has(item.id) ? 'Location request pending' : 'Request location change'}</button>}
+          {requesting === item.id ? <EquipmentRequestForm item={item} rooms={rooms} directory={directory} busy={busy} cancel={() => setRequesting(null)} submit={form => perform(async () => { await submitLocationRequest(item, form); setNotice(`${item.name} location request sent to administrators for approval.`); })} /> : <button className="secondary-action" disabled={busy || pendingByItem.has(item.id) || Boolean(item.event_name)} onClick={() => setRequesting(item.id)}>{item.event_name ? 'Away for event' : pendingByItem.has(item.id) ? 'Location request pending' : 'Request location change'}</button>}
         </article>)}</div>
         {!visibleItems.length && <p className="empty-state"><Search size={20}/> No inventory items match this search.</p>}
       </section>
@@ -171,15 +172,21 @@ function EquipmentInventoryCard({ item, rooms, directory, busy, perform }) {
   const [editing, setEditing] = useState(false);
   const [archiveConfirm, setArchiveConfirm] = useState(false);
   const [photo, setPhoto] = useState(null);
+  const [eventName, setEventName] = useState(item.event_name ?? '');
   const [details, setDetails] = useState({ name: item.name, category: item.category, quantity: String(item.quantity), notes: item.notes ?? '' });
   const set = (key, value) => setDetails(previous => ({ ...previous, [key]: value }));
   return <article className="equipment-card equipment-admin-card">
     <div className="equipment-card__head"><div><span className="equipment-category">{item.category}</span><h3>{item.name}</h3></div><span className={`equipment-condition equipment-condition--${item.condition.toLowerCase()}`}>{conditionLabel(item.condition)}</span></div>
     {item.photo_path && <EquipmentPhoto photo={{ storage_path: item.photo_path }} label={`View ${item.name} photo`} />}
     <p className="equipment-location"><strong>Quantity:</strong> {item.quantity} <span>·</span> <strong>Location:</strong> {locationLabel(item, rooms, directory)}</p>
+    {item.event_name && <p className="notice equipment-event-away" role="status">Away for event: <strong>{item.event_name}</strong></p>}
     {item.notes && <p className="equipment-note">{item.notes}</p>}
     <ConditionEditor item={item} busy={busy} perform={perform} />
     <details className="equipment-admin-tools"><summary>Manage equipment</summary>
+      <form className="equipment-event-form" onSubmit={event => { event.preventDefault(); void perform(async () => { await setEquipmentEvent(item.id,eventName.trim()); }); }}>
+        <label className="reason-field"><span>{item.event_name ? 'Currently away for event' : 'Temporarily away for an event'}</span><input maxLength={120} value={eventName} onChange={event => setEventName(event.target.value)} placeholder="Event name (leave blank to mark returned)" /></label>
+        <button className="secondary-action" type="submit" disabled={busy || (eventName.trim() === (item.event_name ?? ''))}>{busy ? 'Saving…' : item.event_name ? 'Update event / mark returned' : 'Mark away for event'}</button>
+      </form>
       {editing ? <form onSubmit={event => { event.preventDefault(); void perform(async () => { await updateEquipmentItemDetails({ id:item.id, ...details }); setEditing(false); }); }}>
         <label className="reason-field"><span>Name</span><input required maxLength={120} value={details.name} onChange={event => set('name',event.target.value)} /></label>
         <div className="equipment-form-row"><label className="reason-field"><span>Category</span><input required maxLength={80} value={details.category} onChange={event => set('category',event.target.value)} /></label><label className="reason-field"><span>Quantity</span><input required type="number" min="1" max="10000" value={details.quantity} onChange={event => set('quantity',event.target.value)} /></label></div>
@@ -275,6 +282,7 @@ function EquipmentEvent({ event, item, rooms, directory }) {
     : event.event === 'ITEM_PHOTO_CHANGED' ? 'Equipment photo updated'
     : event.event === 'ITEM_ARCHIVED' ? 'Removed from active inventory'
     : event.event === 'ITEM_RESTORED' ? 'Restored to active inventory'
+    : event.event === 'EVENT_STATUS_CHANGED' ? (details.to ? `Marked away for ${details.to}` : `Returned from ${details.from}`)
     : event.event === 'LOCATION_REQUESTED' ? `Requested ${destinationLabel(details.to,rooms,directory)} · pending review`
     : event.event === 'LOCATION_APPROVED' ? `Moved to ${destinationLabel(details.to,rooms,directory)} · approved`
     : event.event === 'LOCATION_REJECTED' ? `Location request rejected · ${details.reason}`
