@@ -133,11 +133,16 @@ by browsers. Audit rows are append-only to browser roles, including admins.
 
 MEMBER_ADDED, ROLE_CHANGED, MEMBER_DISABLED, MEMBER_ENABLED, MEMBER_REMOVED and DETAILS_CHANGED store target,
 actor, time and before/after snapshots. Linking only updates identity metadata;
-it never silently changes a role. Admin roster removal disables access while
-keeping the row and its history; it can be restored later. Hard deletion remains
-blocked by the membership trigger and foreign-key history. Database owners
-can alter policies as with any database; keep project owner/service credentials
-private.
+it never silently changes a role. Admins can remove access while keeping the
+membership and history restorable, or permanently erase another member from the
+Members page. Permanent erasure removes the membership and its associated
+sessions, flags, custody events, equipment requests/activity, and member-owned
+photo metadata; equipment assigned to them becomes unlocated. Private Storage
+objects are queued for the existing cleanup job. The Supabase Auth/Google account
+itself remains but no longer has a club membership and therefore cannot use the
+app. Erasure is blocked while the member holds a room key or has an ACTIVE session,
+and it cannot remove the final active administrator. Database owners can alter
+policies as with any database; keep project owner/service credentials private.
 
 A singleton row update serializes all membership writes **before** reading live
 admin authority. A trigger rejects the final ACTIVE admin's demotion/disable and

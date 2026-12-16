@@ -18,15 +18,19 @@ the cleanup function. No new browser secret is required.
    `supabase/migrations/202610060006_equipment_retention.sql`, then
    `supabase/migrations/202612140001_admin_directory_and_inventory.sql`, then
    `supabase/migrations/202612160001_room_keys_events_member_removal.sql`, then
-   `supabase/migrations/202612160002_event_return_room.sql`, using the trusted
-   SQL Editor or your normal Supabase CLI migration workflow. Do not rerun the membership
-   migration or rebuild the project. Each migration is transactional; run each once.
+   `supabase/migrations/202612160002_event_return_room.sql`, then
+   `supabase/migrations/202612160003_permanent_member_erasure.sql`, using the
+   trusted SQL Editor or your normal Supabase CLI migration workflow. Do not
+   rerun the membership migration or rebuild the project. Each migration is
+   transactional; run each once.
    Migration 005 creates and seeds the inventory from the workbook. Run it only once
    so inventory rows are not duplicated. Migration 006 requires both retention
    migrations (002 and 005) to have completed first. Migration 007 adds admin-only
    member and catalog management operations; migration 008 adds room key custody,
    event-away tracking, and member removal from the active roster. Migration 009
-   allows an admin to assign the return room while recording event return.
+   allows an admin to assign the return room while recording event return. Migration
+   010 adds the administrator-only permanent member erasure RPC and photo cleanup
+   queueing.
 3. Confirm `select display_name from public.rooms order by display_name` returns
    PRP ANNEXE 304-A, PRP ANNEXE 304-B, PRP ANNEXE 304-C, NMR-1, and NMR-2.
 4. Confirm `room_key_state` has no seeded rows. Its absence means uninitialized.
@@ -176,10 +180,30 @@ have no operational access. Core browser writes are revoked; mutations use RPCs.
 Admin correction appends facts rather than rewriting history. Receipt recovery
 preserves both website custody and reported source, closes only the affected room
 INCOMPLETE, records the receiver's reason/remarks and freezes partial evidence.
-Flag resolution never changes the session outcome. Keeping a key on checkout
-creates no self-transfer event. Membership disable now fails while that member
-holds a key or owns an ACTIVE session; resolve custody/session first. The existing
-last-admin guard remains in effect.
+Flags are created for a session closed without a completed checkout, or when an
+incoming key's reported source differs from the last recorded holder. Admins can
+review the session, evidence, closure details, or both holder records; optional
+remarks are saved with the resolution. Resolving marks the flag reviewed and adds
+an audit entry; it does not change the session outcome or key custody. Members
+can view flags and requests, while only admins can resolve flags. Keeping a key
+on checkout creates no self-transfer event. Membership disable now fails while
+that member holds a key or owns an ACTIVE session; resolve custody/session first.
+The existing last-admin guard remains in effect.
+
+### Permanent member erasure
+
+Migration 010 enables an explicit **Permanently erase** action in Admin → Members.
+It can be used on another member whether active, disabled, or already removed.
+The database refuses to erase the signed-in administrator, the last active admin,
+or anyone who still holds a room key or owns an ACTIVE session. Resolve those
+conditions first. Erasure deletes the club membership and that member's sessions,
+flags, custody events, equipment requests/activity, and membership audit target
+records. Other members' retained records are kept with the erased identity
+anonymized. Equipment assigned to the erased member becomes unlocated; their
+catalog photo is detached. Related private photo objects are queued for deletion
+by the existing `retention-cleanup` Edge Function and remain in private Storage
+until that function removes them. The Supabase Auth account itself is not deleted;
+without a membership it cannot access the app.
 
 The only Realtime publication addition is rooms. Room version/timestamp changes
 prompt an authorized snapshot refetch. Configure/verify rooms in the

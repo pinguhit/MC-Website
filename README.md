@@ -62,6 +62,12 @@ Members may leave the key in its room when ending a session. Admins can remove a
 member from the active roster while preserving their history and can restore them.
 Run `202612160002_event_return_room.sql` to enable selecting a return room when
 marking event equipment back in.
+Run `202612160003_permanent_member_erasure.sql` to add **Permanently erase** to
+Admin → Members. Erasure deletes the club membership and associated operational
+history, anonymizes identity references in retained records, unlocates equipment
+assigned to that member, and queues private photos for the existing cleanup job.
+The member's Supabase Auth account remains but loses app access. Keys must be
+reassigned and active sessions closed first; the last active admin cannot be erased.
 
 ## Demo walkthrough
 
