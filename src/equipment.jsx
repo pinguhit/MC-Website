@@ -173,6 +173,7 @@ function EquipmentInventoryCard({ item, rooms, directory, busy, perform }) {
   const [archiveConfirm, setArchiveConfirm] = useState(false);
   const [photo, setPhoto] = useState(null);
   const [eventName, setEventName] = useState(item.event_name ?? '');
+  const [returnRoomId, setReturnRoomId] = useState('');
   const [details, setDetails] = useState({ name: item.name, category: item.category, quantity: String(item.quantity), notes: item.notes ?? '' });
   const set = (key, value) => setDetails(previous => ({ ...previous, [key]: value }));
   return <article className="equipment-card equipment-admin-card">
@@ -183,8 +184,9 @@ function EquipmentInventoryCard({ item, rooms, directory, busy, perform }) {
     {item.notes && <p className="equipment-note">{item.notes}</p>}
     <ConditionEditor item={item} busy={busy} perform={perform} />
     <details className="equipment-admin-tools"><summary>Manage equipment</summary>
-      <form className="equipment-event-form" onSubmit={event => { event.preventDefault(); void perform(async () => { await setEquipmentEvent(item.id,eventName.trim()); }); }}>
-        <label className="reason-field"><span>{item.event_name ? 'Currently away for event' : 'Temporarily away for an event'}</span><input maxLength={120} value={eventName} onChange={event => setEventName(event.target.value)} placeholder="Event name (leave blank to mark returned)" /></label>
+      <form className="equipment-event-form" onSubmit={event => { event.preventDefault(); void perform(async () => { await setEquipmentEvent(item.id,eventName.trim(),returnRoomId); }); }}>
+        <label className="reason-field"><span>{item.event_name ? 'Currently away for event' : 'Temporarily away for an event'}</span><input maxLength={120} value={eventName} onChange={event => { setEventName(event.target.value); if (event.target.value.trim()) setReturnRoomId(''); }} placeholder="Event name (leave blank to mark returned)" /></label>
+        {item.event_name && !eventName.trim() && <label className="reason-field"><span>Returning room (optional)</span><select value={returnRoomId} onChange={event => setReturnRoomId(event.target.value)}><option value="">Keep current inventory location</option>{rooms.map(room => <option value={room.id} key={room.id}>{room.name}</option>)}</select></label>}
         <button className="secondary-action" type="submit" disabled={busy || (eventName.trim() === (item.event_name ?? ''))}>{busy ? 'Saving…' : item.event_name ? 'Update event / mark returned' : 'Mark away for event'}</button>
       </form>
       {editing ? <form onSubmit={event => { event.preventDefault(); void perform(async () => { await updateEquipmentItemDetails({ id:item.id, ...details }); setEditing(false); }); }}>
@@ -282,7 +284,7 @@ function EquipmentEvent({ event, item, rooms, directory }) {
     : event.event === 'ITEM_PHOTO_CHANGED' ? 'Equipment photo updated'
     : event.event === 'ITEM_ARCHIVED' ? 'Removed from active inventory'
     : event.event === 'ITEM_RESTORED' ? 'Restored to active inventory'
-    : event.event === 'EVENT_STATUS_CHANGED' ? (details.to ? `Marked away for ${details.to}` : `Returned from ${details.from}`)
+    : event.event === 'EVENT_STATUS_CHANGED' ? (details.to ? `Marked away for ${details.to}` : `Returned from ${details.from}${details.returnRoom ? ` to ${destinationLabel({type:'room',id:details.returnRoom},rooms,directory)}` : ''}`)
     : event.event === 'LOCATION_REQUESTED' ? `Requested ${destinationLabel(details.to,rooms,directory)} · pending review`
     : event.event === 'LOCATION_APPROVED' ? `Moved to ${destinationLabel(details.to,rooms,directory)} · approved`
     : event.event === 'LOCATION_REJECTED' ? `Location request rejected · ${details.reason}`

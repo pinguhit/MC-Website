@@ -78,9 +78,9 @@ export async function setEquipmentArchived(id, archived) {
   return data;
 }
 
-export async function setEquipmentEvent(equipmentId, eventName) {
+export async function setEquipmentEvent(equipmentId, eventName, returnRoomId = null) {
   const { data, error } = await supabase.rpc('set_equipment_event', {
-    p_equipment_id: equipmentId, p_event_name: eventName || null,
+    p_equipment_id: equipmentId, p_event_name: eventName || null, p_return_room_id: returnRoomId || null,
   });
   if (error) throw error;
   return data;

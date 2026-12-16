@@ -60,6 +60,8 @@ resets the member's linked sign-in so they must use the new VIT account.
 Run `202612160001_room_keys_events_member_removal.sql` after that migration.
 Members may leave the key in its room when ending a session. Admins can remove a
 member from the active roster while preserving their history and can restore them.
+Run `202612160002_event_return_room.sql` to enable selecting a return room when
+marking event equipment back in.
 
 ## Demo walkthrough
 

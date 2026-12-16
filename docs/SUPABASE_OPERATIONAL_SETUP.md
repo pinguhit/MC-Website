@@ -17,14 +17,16 @@ the cleanup function. No new browser secret is required.
    `supabase/migrations/202610060005_equipment.sql`, then
    `supabase/migrations/202610060006_equipment_retention.sql`, then
    `supabase/migrations/202612140001_admin_directory_and_inventory.sql`, then
-   `supabase/migrations/202612160001_room_keys_events_member_removal.sql`, using the trusted
+   `supabase/migrations/202612160001_room_keys_events_member_removal.sql`, then
+   `supabase/migrations/202612160002_event_return_room.sql`, using the trusted
    SQL Editor or your normal Supabase CLI migration workflow. Do not rerun the membership
    migration or rebuild the project. Each migration is transactional; run each once.
    Migration 005 creates and seeds the inventory from the workbook. Run it only once
    so inventory rows are not duplicated. Migration 006 requires both retention
    migrations (002 and 005) to have completed first. Migration 007 adds admin-only
    member and catalog management operations; migration 008 adds room key custody,
-   event-away tracking, and member removal from the active roster.
+   event-away tracking, and member removal from the active roster. Migration 009
+   allows an admin to assign the return room while recording event return.
 3. Confirm `select display_name from public.rooms order by display_name` returns
    PRP ANNEXE 304-A, PRP ANNEXE 304-B, PRP ANNEXE 304-C, NMR-1, and NMR-2.
 4. Confirm `room_key_state` has no seeded rows. Its absence means uninitialized.
